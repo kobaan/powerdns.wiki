@@ -1,0 +1,74 @@
+PowerDNS mit Recursor so einrichten, dass die von Puppet verteilte /etc/hosts als DNS-Zone serviert wird.
+
+/etc/powerdns/pdns.conf
+<pre> 
+allow-recursion=127.0.0.1
+config-dir=/etc/powerdns
+daemon=yes
+disable-axfr=yes
+guardian=yes
+local-address=0.0.0.0
+local-port=53
+module-dir=/usr/lib/powerdns
+recursor=127.0.0.1:5300
+setgid=pdns
+setuid=pdns
+socket-dir=/var/run
+version-string=powerdns
+include-dir=/etc/powerdns/pdns.d
+</pre>
+
+/etc/powerdns/recursor.conf 
+<pre>
+config-dir=/etc/powerdns/
+daemon=yes
+etc-hosts-file=/etc/hosts
+export-etc-hosts=on
+local-address=127.0.0.1
+local-port=5300
+quiet=yes
+serve-rfc1918=yes
+setgid=pdns
+setuid=pdns
+</pre>
+
+/etc/powerdns/bindbackend.conf
+<pre> 
+bind-add-zone local /etc/powerdns/local.zone
+bind-add-zone fritz.box /etc/powerdns/fritz.box.zone
+</pre>
+
+/etc/powerdns/local.zone 
+<pre>
+@                  1800  IN  SOA karotte.local. root.local. (
+                                                100   ; Seriennummer
+                                                300   ; Refresh Time
+                                                100   ; Retry Time
+                                                6000  ; Expire Time
+                                                600   ; negative Caching Zeit
+                                               )
+     @                  1800  IN  NS     karotte.local.
+     @                  1800  IN  A      10.1.1.153
+     karotte.local. 1800  IN  A      10.1.1.153
+</pre>
+     
+/etc/powerdns/fritz.box.zone 
+<pre>
+@                  1800  IN  SOA karotte.fritz.box. root.fritz.box. (
+                                                100   ; Seriennummer
+                                                300   ; Refresh Time
+                                                100   ; Retry Time
+                                                6000  ; Expire Time
+                                                600   ; negative Caching Zeit
+                                               )
+     @                  1800  IN  NS     karotte.fritz.box.
+     @                  1800  IN  A      10.1.1.153
+     karotte.fritz.box. 1800  IN  A      10.1.1.153
+</pre>
+
+/etc/resolv.conf 
+<pre>
+nameserver 127.0.0.1
+search fritz.box
+search local
+</pre> 
